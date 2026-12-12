@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipForge AI — AutoClip Studio</title>
+<style>
+:root{--bg:#090b12;--panel:#121725;--panel2:#1a2234;--line:#2a3550;--text:#f4f6ff;--muted:#a1abc1;--purple:#8875ff;--cyan:#42d9c6;--red:#ff8c9d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 450px at 80% -10%,#493b9660,transparent 65%),var(--bg);color:var(--text);font:15px/1.5 system-ui,Arial}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,18px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#090b12ed;z-index:4}
+.logo{font-weight:950;letter-spacing:-.7px;font-size:21px}.logo span{color:var(--purple)}.tag{font-size:10px;color:var(--cyan);border:1px solid #28675f;padding:4px 8px;border-radius:20px;margin-left:8px}
+main{max-width:1050px;margin:auto;padding:30px 18px 70px}.hero{margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.04;letter-spacing:-2px;margin:8px 0}.hero p,.muted{color:var(--muted)}.hero p{max-width:700px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:15px}.card{background:linear-gradient(145deg,var(--panel),#101522);border:1px solid var(--line);border-radius:17px;padding:20px;min-width:0}.card h2{margin:0 0 4px;font-size:18px}
+.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:750;margin-bottom:6px;color:#dce3f5}
+input,select{width:100%;border:1px solid var(--line);border-radius:10px;background:#0a101c;color:var(--text);padding:12px;font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+button{border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:white;font-weight:800;padding:11px 15px;cursor:pointer}
+button.primary{background:linear-gradient(110deg,#806cf6,#5548c8);border-color:#897bff}button:disabled{opacity:.45;cursor:not-allowed}
+.status{padding:12px;border-radius:11px;background:#0a101c;border:1px solid var(--line);color:var(--muted);font-size:13px;margin-top:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.good{border-color:#24695f;color:#aaf0e4;background:#102722}.warn{border-color:#715b2c;color:#f5d995;background:#292315}.error{border-color:#753e4b;color:#ffc0c9;background:#2a151d}
+.preview{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#05070b;margin-top:12px}
+.clips{display:grid;gap:9px;margin-top:13px}.clip{border:1px solid var(--line);border-radius:11px;padding:12px;background:#0b111e}.clip strong{display:block}.clip small{color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px;color:var(--muted)}.step b{display:block;color:white}
+.hidden{display:none!important}footer{margin-top:22px;color:#8792aa;font-size:11px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}header{padding:14px}.row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="logo">CLIPFORGE <span>AI</span><span class="tag">AUTOCLIP STUDIO</span></div><div class="muted" id="connection">Checking backend…</div></header>
+<main>
+<section class="hero"><div class="eyebrow">LONG VIDEO → SHORT-FORM CONTENT</div><h1>Find the moments<br><span style="color:var(--purple)">people want to watch.</span></h1><p>Paste a video link, choose your clip settings, and process authorised source videos into vertical shorts with captions.</p></section>
+<div class="grid">
+<section class="card">
+<h2>1. Add your YouTube video</h2><p class="muted">Paste the YouTube watch link to preview it.</p>
+<div class="field"><label>YouTube video URL</label><input id="youtube" placeholder="https://www.youtube.com/watch?v=..."></div>
+<div class="actions"><button class="primary" id="previewBtn">Preview YouTube video</button></div>
+<div id="previewWrap" class="hidden"><iframe id="player" class="preview" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe></div>
+<div id="linkStatus" class="status warn">Important: the official Crayo API currently documents importing a public direct video-file URL (such as an MP4), not a standard YouTube watch-page URL. A preview does not give ClipForge access to the video file. We will not pretend the YouTube link can be processed until an authorised YouTube import method is connected.</div>
+<div class="field"><label>Source video file URL (only if you have a permitted direct MP4/WebM URL)</label><input id="sourceUrl" placeholder="https://your-site.com/your-authorised-video.mp4"></div>
+<label style="font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start"><input id="rights" type="checkbox" style="width:auto;margin-top:4px"> I own this video or have permission to edit and publish it.</label>
+<div class="actions"><button id="importBtn" class="primary">Import permitted video file</button></div>
+<div id="importStatus" class="status">Connect the backend and add a permitted direct video-file URL to import a source asset.</div>
+</section>
+<section class="card">
+<h2>2. Generate clips</h2><p class="muted">Choose your AutoClip settings.</p>
+<div class="row">
+<div class="field"><label>Number of clips</label><select id="clipCount"><option>2</option><option selected>5</option><option>10</option><option>15</option><option>20</option></select></div>
+<div class="field"><label>Clip length</label><select id="clipLength"><option value="30">30 seconds</option><option value="60" selected>60 seconds</option><option value="90">90 seconds</option></select></div>
+</div>
+<div class="field"><label>Editing intensity</label><select id="intensity"><option value="subtle">Subtle</option><option value="balanced">Balanced</option><option value="dynamic">Dynamic</option><option value="max" selected>Maximum</option></select></div>
+<div class="field"><label>What moments should AI look for? (optional)</label><input id="prompt" maxlength="500" placeholder="Funny reactions, strong opinions, surprising moments…"></div>
+<div class="field"><label>Spoken language</label><select id="language"><option value="">Auto-detect</option><option value="en">English</option><option value="af">Afrikaans</option><option value="zu">isiZulu</option><option value="xh">isiXhosa</option></select></div>
+<button class="primary" id="startBtn" disabled>Start AI clipping</button>
+<div id="jobStatus" class="status">Import a permitted video file first. The backend must be configured before jobs can run.</div>
+<div class="actions"><button id="refreshBtn" disabled>Refresh job status</button></div>
+<div id="clips" class="clips"></div>
+</section>
+</div>
+<div class="steps"><div class="step"><b>01 · Import</b>Bring in a source you are allowed to process.</div><div class="step"><b>02 · Discover</b>AutoClip ranks moments and creates short edits.</div><div class="step"><b>03 · Export</b>Review each result and export the finished video.</div></div>
+<footer>ClipForge AI is an independent project. Crayo API processing uses the credits on the connected Crayo account. Never paste API keys into this page.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let assetId=null, jobId=null, clips=[];
+function apiBase(){return (window.CLIPFORGE_API_BASE||"").replace(/\/+$/,"")}
+async function api(path,opts={}){const base=apiBase();if(!base)throw new Error("Backend not connected yet. Deploy the Worker and set CLIPFORGE_API_BASE in this page.");const r=await fetch(base+path,{...opts,headers:{"Content-Type":"application/json",...(opts.headers||{})}});const d=await r.json().catch(()=>({error:"The backend returned an unreadable response."}));if(!r.ok)throw new Error(d.error||d.message||("Request failed ("+r.status+")"));return d}
+function youtubeId(value){try{const u=new URL(value);if(u.hostname==="youtu.be")return u.pathname.slice(1);if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname))return u.searchParams.get("v")||u.pathname.split("/").filter(Boolean).pop();}catch(e){}return null}
+$("previewBtn").onclick=()=>{const id=youtubeId($("youtube").value.trim());if(!id){$("linkStatus").className="status error";$("linkStatus").textContent="Please enter a valid YouTube video URL.";return}$("player").src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id);$("previewWrap").classList.remove("hidden");$("linkStatus").className="status warn";$("linkStatus").textContent="YouTube preview loaded. This does not import the video for editing. Crayo's documented import needs a direct public video-file URL; standard YouTube watch links are not documented as supported."};
+$("importBtn").onclick=async()=>{if(!$("rights").checked){$("importStatus").className="status error";$("importStatus").textContent="Please confirm that you own the video or have permission to process it.";return}const url=$("sourceUrl").value.trim();if(!url){$("importStatus").className="status error";$("importStatus").textContent="Enter a permitted direct public video-file URL (not a YouTube watch-page URL).";return}try{$("importBtn").disabled=true;$("importStatus").textContent="Importing source video…";const d=await api("/api/assets/import",{method:"POST",body:JSON.stringify({url,name:"ClipForge source video"})});assetId=d.asset?.id;$("importStatus").className="status good";$("importStatus").textContent="Video imported. Asset ID: "+assetId;$("startBtn").disabled=!assetId}catch(e){$("importStatus").className="status error";$("importStatus").textContent=e.message}finally{$("importBtn").disabled=false}};
+$("startBtn").onclick=async()=>{try{$("startBtn").disabled=true;$("jobStatus").textContent="Starting AutoClip job…";const body={asset_id:assetId,clip_count:Number($("clipCount").value),clip_length:Number($("clipLength").value),edit_level:"full",intensity:$("intensity").value};if($("prompt").value.trim())body.prompt=$("prompt").value.trim();if($("language").value)body.language=$("language").value;const d=await api("/api/autoclip",{method:"POST",body:JSON.stringify(body)});jobId=d.autoclip?.id;$("jobStatus").className="status good";$("jobStatus").textContent="Job created: "+jobId+". Credits charged: "+(d.autoclip?.credits_charged??"see Crayo account")+". Tap Refresh job status to check progress.";$("refreshBtn").disabled=!jobId}catch(e){$("jobStatus").className="status error";$("jobStatus").textContent=e.message;$("startBtn").disabled=false}};
+$("refreshBtn").onclick=async()=>{if(!jobId)return;try{$("jobStatus").textContent="Checking job…";const d=await api("/api/autoclip/"+encodeURIComponent(jobId));const j=d.autoclip||{};$("jobStatus").className="status "+(j.status==="completed"?"good":"");$("jobStatus").textContent="Status: "+(j.status||"unknown")+" · Stage: "+(j.stage||"—")+" · Progress: "+(j.progress??0)+"%";clips=j.clips||[];renderClips()}catch(e){$("jobStatus").className="status error";$("jobStatus").textContent=e.message}};
+function renderClips(){$("clips").innerHTML="";clips.forEach((c,i)=>{const div=document.createElement("div");div.className="clip";const title=document.createElement("strong");title.textContent=(i+1)+". "+(c.title||"Generated clip");const meta=document.createElement("small");meta.textContent="Duration: "+(c.duration_ms?Math.round(c.duration_ms/1000)+" sec":"—")+" · Project: "+c.project_id;const btn=document.createElement("button");btn.textContent="Export MP4";btn.style.marginTop="9px";btn.onclick=()=>exportClip(c.project_id,btn);div.append(title,meta,document.createElement("br"),btn);$("clips").append(div)})}
+async function exportClip(id,btn){try{btn.disabled=true;btn.textContent="Queueing export…";const d=await api("/api/projects/"+encodeURIComponent(id)+"/export",{method:"POST",body:"{}"});btn.textContent="Export queued · "+(d.export?.id||"check Crayo") }catch(e){btn.disabled=false;btn.textContent="Export MP4";alert(e.message)}}
+(async()=>{try{await api("/api/health");$("connection").textContent="Backend connected";$("connection").style.color="var(--cyan)"}catch(e){$("connection").textContent="Backend not connected";$("connection").style.color="var(--red)"}})();
+</script>
+</body></html>
